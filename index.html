@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐱 Feral Cat Fire Base — Open Source Setup Guide</title>
+<style>
+/* ===== RESET & BASE ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:16px}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,sans-serif;
+  line-height:1.6;color:#3d2b1f;background:#f4efe9;
+  max-width:100%;overflow-x:hidden;
+}
+
+/* ===== COLORS =====
+   Forest Green: #2d5016
+   Olive: #6b7d3a
+   Terra Cotta: #c8703a
+   Warm Tan: #d4a574
+   Dark Brown: #3d2b1f
+   Cream: #f4efe9
+   Paper: #fffaf3
+*/
+
+/* ===== LAYOUT ===== */
+.container{max-width:900px;margin:0 auto;padding:0 20px}
+section{padding:40px 0;border-bottom:1px solid #e0d5c7}
+
+/* ===== HEADER ===== */
+header{
+  background:linear-gradient(135deg,#2d5016 0%,#4a6b2a 50%,#6b7d3a 100%);
+  color:#fffaf3;padding:50px 20px 40px;text-align:center;position:relative;
+}
+header::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:4px;
+  background:linear-gradient(90deg,#c8703a,#d4a574,#c8703a);
+}
+.cat-logo{font-size:3.5rem;display:block;margin-bottom:10px}
+header h1{font-size:2rem;font-weight:800;margin-bottom:8px;letter-spacing:-0.5px;text-shadow:1px 1px 3px rgba(0,0,0,0.3)}
+header .subtitle{font-size:1.05rem;opacity:0.9;max-width:600px;margin:0 auto;font-weight:300}
+header .badges{margin-top:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+header .badge{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);padding:4px 14px;border-radius:20px;font-size:0.82rem;font-weight:500}
+
+/* ===== NAV ===== */
+nav{
+  background:#3d2b1f;padding:0;position:sticky;top:0;z-index:100;
+  box-shadow:0 2px 8px rgba(0,0,0,0.15);
+  overflow-x:auto;white-space:nowrap;
+}
+nav ul{list-style:none;display:flex;gap:0;padding:0}
+nav a{
+  color:#d4a574;text-decoration:none;padding:14px 18px;display:inline-block;
+  font-size:0.88rem;font-weight:500;transition:background 0.2s,color 0.2s;
+  border-bottom:2px solid transparent;
+}
+nav a:hover{background:rgba(200,112,58,0.15);color:#fffaf3}
+nav a.active{border-bottom-color:#c8703a;color:#fffaf3}
+
+/* ===== TYPOGRAPHY ===== */
+h2{font-size:1.6rem;color:#2d5016;margin-bottom:16px;font-weight:700}
+h2 .icon{margin-right:8px}
+h3{font-size:1.2rem;color:#4a6b2a;margin:24px 0 10px;font-weight:600}
+h4{font-size:1rem;color:#6b7d3a;margin:16px 0 8px;font-weight:600}
+p{margin-bottom:12px}
+a{color:#c8703a;text-decoration:none;font-weight:500}
+a:hover{text-decoration:underline}
+ul,ol{margin-bottom:16px;padding-left:24px}
+li{margin-bottom:6px}
+strong{color:#3d2b1f}
+
+/* ===== CARDS ===== */
+.card{
+  background:#fffaf3;border-radius:12px;padding:24px;margin:16px 0;
+  box-shadow:0 2px 8px rgba(61,43,31,0.08);
+  border:1px solid #e8dfd3;
+}
+.card.highlight{
+  border-color:#c8703a;border-width:2px;
+  box-shadow:0 4px 16px rgba(200,112,58,0.15);
+}
+.card.hero{
+  background:linear-gradient(135deg,#fffaf3 0%,#f9f0e3 100%);
+  border:2px solid #c8703a;
+  box-shadow:0 4px 20px rgba(200,112,58,0.15);
+}
+
+/* ===== TABLES ===== */
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:0.9rem}
+th{background:#2d5016;color:#fffaf3;padding:12px;text-align:left;font-weight:600}
+td{padding:10px 12px;border-bottom:1px solid #e0d5c7}
+tr:nth-child(even){background:#f9f4ed}
+tr:hover{background:#f0e6d6}
+
+/* ===== CALLOUTS ===== */
+.callout{
+  background:#f0ede3;border-left:4px solid #6b7d3a;padding:16px 20px;
+  border-radius:0 8px 8px 0;margin:16px 0;
+}
+.callout.warn{border-left-color:#c8703a;background:#fdf3ec}
+.callout.tip{border-left-color:#2d5016;background:#edf3e3}
+.callout h4{margin-top:0}
+
+/* ===== HERO BUILD SECTION ===== */
+.build-banner{
+  background:linear-gradient(135deg,#c8703a 0%,#d4844a 100%);
+  color:#fffaf3;padding:20px;border-radius:12px;text-align:center;margin:20px 0;
+}
+.build-banner h2{color:#fffaf3;margin-bottom:4px}
+.build-banner .budget{font-size:1.5rem;font-weight:800;margin-top:8px}
+.build-banner .budget small{font-size:0.9rem;font-weight:400;opacity:0.85}
+
+/* ===== ASCII DIAGRAM ===== */
+.diagram{
+  background:#2d2d2d;color:#6b7d3a;padding:20px;border-radius:8px;
+  font-family:'Courier New',monospace;font-size:0.78rem;line-height:1.4;
+  overflow-x:auto;margin:16px 0;white-space:pre;
+}
+.diagram .label{color:#d4a574}
+
+/* ===== CHECKLIST ===== */
+.checklist{list-style:none;padding-left:0}
+.checklist li{padding-left:28px;position:relative;margin-bottom:10px}
+.checklist li::before{content:'☐';position:absolute;left:0;font-size:1.1rem;color:#c8703a}
+
+/* ===== PROGRAM CARDS ===== */
+.program-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px;margin:16px 0}
+.program-card{
+  background:#fffaf3;border-radius:10px;padding:20px;border:1px solid #e8dfd3;
+  display:flex;flex-direction:column;
+}
+.program-card h4{color:#2d5016;margin-bottom:6px;font-size:1.05rem}
+.program-card .area{font-size:0.82rem;color:#8a7a6a;margin-bottom:8px}
+.program-card .features{font-size:0.88rem;color:#4a4a4a;flex-grow:1}
+.program-card .fee{
+  display:inline-block;background:#edf3e3;color:#2d5016;padding:3px 10px;
+  border-radius:12px;font-size:0.8rem;font-weight:600;margin-top:10px;
+}
+.program-card a{font-size:0.85rem;margin-top:8px;display:inline-block}
+
+/* ===== WEEK TIMELINE ===== */
+.timeline{position:relative;padding-left:30px;margin:20px 0}
+.timeline::before{content:'';position:absolute;left:10px;top:0;bottom:0;width:3px;background:#d4a574;border-radius:2px}
+.week{position:relative;margin-bottom:24px}
+.week::before{
+  content:'';position:absolute;left:-25px;top:4px;width:14px;height:14px;
+  border-radius:50%;background:#c8703a;border:3px solid #fffaf3;
+  box-shadow:0 0 0 2px #c8703a;
+}
+.week h4{margin-bottom:4px;color:#2d5016}
+.week .phase{font-size:0.8rem;color:#c8703a;font-weight:600;text-transform:uppercase;letter-spacing:0.5px}
+
+/* ===== PRINT ===== */
+@media print{
+  header{padding:20px}
+  nav{display:none}
+  section{page-break-inside:avoid;padding:15px 0}
+  .card{box-shadow:none;border:1px solid #ccc}
+  body{background:#fff;color:#000;font-size:12px}
+  a{color:#000;text-decoration:none}
+  .diagram{background:#f5f5f5;color:#333}
+  .build-banner{background:#c8703a}
+}
+
+/* ===== MOBILE ===== */
+@media(max-width:600px){
+  header h1{font-size:1.5rem}
+  .cat-logo{font-size:2.5rem}
+  table{font-size:0.8rem}
+  th,td{padding:8px 6px}
+  .program-grid{grid-template-columns:1fr}
+  .container{padding:0 14px}
+  section{padding:28px 0}
+  h2{font-size:1.35rem}
+}
+
+/* ===== FOOTER ===== */
+footer{background:#3d2b1f;color:#d4a574;padding:30px 20px;text-align:center}
+footer a{color:#c8703a}
+footer .disclaimer{font-size:0.8rem;opacity:0.7;margin-top:12px;max-width:600px;margin-left:auto;margin-right:auto}
+
+/* ===== MISC ===== */
+.tag{display:inline-block;background:#edf3e3;color:#2d5016;padding:2px 8px;border-radius:10px;font-size:0.78rem;font-weight:600;margin:2px}
+.divider{height:2px;background:linear-gradient(90deg,transparent,#d4a574,transparent);margin:30px 0}
+</style>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<header>
+  <span class="cat-logo">🐱</span>
+  <h1>Feral Cat Fire Base</h1>
+  <p class="subtitle">Open Source Setup Guide — Establish a feral cat colony for natural rodent control in your neighborhood.</p>
+  <div class="badges">
+    <span class="badge">🍃 Bay Area Focused</span>
+    <span class="badge">🔧 DIY Build Plans</span>
+    <span class="badge">💲 Under $150</span>
+    <span class="badge">📱 Mobile Friendly</span>
+  </div>
+</header>
+
+<!-- ===== NAV ===== -->
+<nav>
+  <ul>
+    <li><a href="#programs">Working Cat Programs</a></li>
+    <li><a href="#enclosure">Enclosure Requirements</a></li>
+    <li><a href="#build">DIY Build Plans</a></li>
+    <li><a href="#acclimation">Acclimation Protocol</a></li>
+    <li><a href="#ongoing">Ongoing Care</a></li>
+    <li><a href="#legal">Legal Notes</a></li>
+    <li><a href="#sources">Sources</a></li>
+  </ul>
+</nav>
+
+<!-- ===== WORKING CAT PROGRAMS ===== -->
+<section id="programs">
+<div class="container">
+<h2><span class="icon">🏠</span>Bay Area Working Cat Programs</h2>
+<p>These programs place unsocialized/feral cats who can't be adopted as indoor pets into outdoor homes as rodent control. Cats come spayed/neutered, vaccinated, and often microchipped — typically at little or no cost.</p>
+
+<div class="program-grid">
+
+<!-- HSSV -->
+<div class="program-card">
+  <h4>Humane Society Silicon Valley</h4>
+  <div class="area">Santa Clara, Milpitas, Sunnyvale, San José | hssv.org</div>
+  <div class="features">
+    <p><strong>Program:</strong> "Garden Cats" — places unsocialized cats as outdoor working cats. Also runs a Community Cat Program for TNR.</p>
+    <p><strong>Includes:</strong> Spay/neuter, vaccinations, microchip</p>
+  </div>
+  <span class="fee">Placement: Often $0–$25</span>
+  <a href="https://www.hssv.org/" target="_blank">hssv.org →</a>
+</div>
+
+<!-- SVACA -->
+<div class="program-card">
+  <h4>Silicon Valley Animal Control Authority</h4>
+  <div class="area">Campbell, Los Gatos, Monte Sereno, Mountain View, Santa Clara | svaca.com</div>
+  <div class="features">
+    <p><strong>Program:</strong> Community Cat Program (CCP) — TNR-focused. Loans humane traps ($100 refundable deposit). Free spay/neuter for community cats from their service cities.</p>
+    <p><strong>Includes:</strong> Spay/neuter, FVRCP & rabies vaccines, ear tip</p>
+    <p><strong>Trap loan:</strong> $100 deposit, 2-week loan</p>
+  </div>
+  <span class="fee">TNR: Free for service area</span>
+  <a href="https://www.svaca.com/services/community-cats-trapping" target="_blank">svaca.com →</a>
+</div>
+
+<!-- East Bay SPCA -->
+<div class="program-card">
+  <h4>East Bay SPCA</h4>
+  <div class="area">Oakland & Dublin | eastbayspca.org</div>
+  <div class="features">
+    <p><strong>Program:</strong> Feral/Community Cat Program — TNR services for San Leandro and Livermore residents (expanded July 2025). Booking by phone: (510) 639-7387.</p>
+    <p><strong>Includes:</strong> Spay/neuter, ear tip, tattoo, pain medication, FVRCP & rabies vaccines</p>
+    <p><strong>Extras:</strong> Pregnant +$15, In-heat +$15, Felv/FIV test $40</p>
+  </div>
+  <span class="fee">$50 per cat</span>
+  <a href="https://eastbayspca.org/vet-clinic/feral-community-cat-program" target="_blank">eastbayspca.org →</a>
+</div>
+
+<!-- PHS/SPCA -->
+<div class="program-card">
+  <h4>Peninsula Humane Society & SPCA</h4>
+  <div class="area">San Mateo County | phs-spca.org</div>
+  <div class="features">
+    <p><strong>Program:</strong> Places working/feral cats as outdoor companions for rodent control. Also provides TNR resources and wildlife services for San Mateo County.</p>
+    <p><strong>Includes:</strong> Spay/neuter, vaccinations</p>
+    <p><strong>Intake/Wildlife Hotline:</strong> 650-340-7022</p>
+  </div>
+  <span class="fee">Typically $0–$50</span>
+  <a href="https://phs-spca.org/" target="_blank">phs-spca.org →</a>
+</div>
+
+</div>
+
+<div class="callout tip">
+  <h4>💡 How to Apply</h4>
+  <p>Most programs require: (1) A safe outdoor location with shelter, (2) Commitment to daily food/water, (3) A secure acclimation enclosure for 2–4 weeks. Contact the program directly — they often have a waitlist and will match you with cats that need outdoor homes.</p>
+</div>
+</div>
+</section>
+
+<!-- ===== ENCLOSURE REQUIREMENTS ===== -->
+<section id="enclosure">
+<div class="container">
+<h2><span class="icon">📐</span>Minimum Enclosure Requirements</h2>
+<p>During the 2–4 week acclimation period, cats need a secure enclosure where they can decompress and bond to their new territory. These are the research-backed minimums.</p>
+
+<div class="card">
+<h3>Space</h3>
+<table>
+  <tr><th>Requirement</th><th>Minimum</th></tr>
+  <tr><td>Floor space per cat</td><td>4 ft × 4 ft (16 sq ft)</td></tr>
+  <tr><td>Height</td><td>4 ft minimum (cats need vertical space)</td></tr>
+  <tr><td>Max cats per enclosure</td><td>2–3 per 4×4 area</td></tr>
+  <tr><td>Separation area</td><td>Ability to section off if needed</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h3>Must-Have Features</h3>
+<table>
+  <tr><th>Feature</th><th>Details</th></tr>
+  <tr><td>Litter box area</td><td>1 box per 2 cats, scooped daily. Use unscented clumping litter.</td></tr>
+  <tr><td>Food & water stations</td><td>Elevated if possible, kept clean, away from litter</td></tr>
+  <tr><td>Hiding spots</td><td>At least 2 per cat (cardboard boxes, covered crates, feral cat dens)</td></tr>
+  <tr><td>Elevated shelving</td><td>At least 1 shelf cat can reach to observe from height</td></tr>
+  <tr><td>Bedding</td><td>Straw (not hay) in insulated shelters for warmth</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h3>Weather & Security</h3>
+<table>
+  <tr><th>Requirement</th><th>Standard</th></tr>
+  <tr><td>Weatherproofing</td><td>Roof + 3 sides protected from rain/wind. Tarp or solid roof.</td></tr>
+  <tr><td>Predator-proofing</td><td>Hardware cloth (½" mesh), not chicken wire. Raccoons can tear chicken wire.</td></tr>
+  <tr><td>Gap tolerance</td><td>No gaps larger than 2 inches (kittens/raccoons)</td></tr>
+  <tr><td>Lock type</td><td>Latch locks or carabiners — not just friction catches</td></tr>
+  <tr><td>Ventilation</td><td>Airflow without drafts. Mesh side or vent panels.</td></tr>
+  <tr><td>Temperature</td><td>Sheltered from direct sun; insulated shelter for cold nights (below 45°F)</td></tr>
+</table>
+</div>
+
+<div class="callout warn">
+  <h4>⚠️ Hardware Cloth, Not Chicken Wire</h4>
+  <p>Chicken wire keeps cats <em>in</em> but does not keep raccoons, coyotes, or dogs <em>out</em>. Always use ½-inch hardware cloth (welded wire mesh) for predator safety. It costs a few dollars more and is the difference between life and death.</p>
+</div>
+</div>
+</section>
+
+<!-- ===== THE FIRE BASE BUILD PLANS ===== -->
+<section id="build">
+<div class="container">
+
+<div class="build-banner">
+  <h2>🔥 The "Fire Base" — Open Source DIY Plans</h2>
+  <p>Build a feral cat acclimation enclosure in a weekend. No special skills required.</p>
+  <div class="budget">Target: <$150 <small>at Home Depot / Lowe's</small></div>
+</div>
+
+<p>Two variants below — pick based on your space. Both use common lumber + hardware cloth + a tarp roof. The design is modular: you can disassemble and reuse after the acclimation period.</p>
+
+<!-- ===== VARIANT A: BALCONY ===== -->
+<div class="card hero">
+<h3>🏠 Variant A: Apartment Balcony (3 ft × 2 ft × 4 ft)</h3>
+<p><strong>Footprint:</strong> 6 sq ft · <strong>Best for:</strong> 1 cat on a balcony or small patio · <strong>Build time:</strong> 3–4 hours</p>
+
+<h4>Materials List</h4>
+<table>
+  <tr><th>Item</th><th>Home Depot / Lowe's</th><th>Est. Price</th></tr>
+  <tr><td>2×2 lumber, 8 ft (×3)</td><td>2×2 x 8' Framing Lumber</td><td>$3.50 each → $10.50</td></tr>
+  <tr><td>½" hardware cloth, 36" × 10 ft roll</td><td>Everbilt 1/2 in. Hardware Cloth</td><td>$22.98</td></tr>
+  <tr><td>Plywood sheet, 3/8" (2 ft × 3 ft piece)</td><td>3/8 in. x 4 ft x 8 ft Plywood (cut at store)</td><td>$18.00</td></tr>
+  <tr><td>Medium tarp, 6×8 ft</td><td>HDX 6 ft. x 8 ft. Tarp</td><td>$5.98</td></tr>
+  <tr><td>Zip ties, 8-inch (100 pk)</td><td>Everbilt 8 in. Cable Ties</td><td>$7.98</td></tr>
+  <tr><td>1¼" exterior screws (1 lb box)</td><td>Grip Rite 1-1/4 in. Exterior Screws</td><td>$6.98</td></tr>
+  <tr><td>Gate hooks & eyes (2 sets)</td><td>Everbilt Gate Hook and Eye</td><td>$3.48</td></tr>
+  <tr><td>Corner braces (8 pk)</td><td>Everbilt 1-1/2 in. Corner Braces</td><td>$4.98</td></tr>
+  <tr><td>Cardboard boxes (free)</td><td>U-Haul Small Box or saved Amazon boxes</td><td>Free</td></tr>
+  <tr><td>Small shelf board, 1×6 × 24"</td><td>1×6 x 2 ft Common Board</td><td>$4.50</td></tr>
+</table>
+<p><strong>Total: ~$85</strong> ✅ Well under budget</p>
+
+<h4>Tools Needed</h4>
+<p> Drill with Phillips bit · Tape measure · Tin snips or wire cutters (for hardware cloth) · Hand saw or circular saw · Staple gun (optional but helpful) · Pencil · Work gloves</p>
+
+<h4>Build Instructions</h4>
+<ol>
+  <li><strong>Frame — </strong>Cut 2×2s into: four 4 ft verticals, four 3 ft horizontals (front/back), four 2 ft horizontals (sides). Screw together a rectangular box frame: 3 ft (deep) × 2 ft (wide) × 4 ft (tall). Use corner braces at joints.</li>
+  <li><strong>Back wall — </strong>Screw the 2×3 ft plywood panel to the back frame. This blocks wind and provides solid backing.</li>
+  <li><strong>Floor — </strong>Cut remaining plywood to 2×3 ft. Screw to bottom frame.</li>
+  <li><strong>Hardware cloth — </strong>Cut hardware cloth to cover the front and both sides. Attach with screws + large washers (or staple gun), every 6 inches along the frame. Put gloves on — cut wire ends are sharp.</li>
+  <li><strong>Door — </strong>On the front, frame a simple 2 ft wide door using two vertical 2×2s hinged with zip ties (looped through the hardware cloth as makeshift hinges). Secure with gate hooks on the opposite side.</li>
+  <li><strong>Shelf — </strong>Screw the 1×6 board across the interior at ~2.5 ft height. This is the observation perch.</li>
+  <li><strong>Roof — </strong>Drape tarp over the top, extending 6 inches past the front. Secure with zip ties. This provides rain/sun protection.</li>
+  <li><strong>Hides — </strong>Place 2 cardboard boxes on their side as hiding spots (one on floor, one on shelf). Cut a cat-sized entrance in each.</li>
+  <li><strong>Litter + Food — </strong>Place a small litter pan in one corner. Food and water bowls in the opposite corner, elevated on a brick if possible.</li>
+</ol>
+</div>
+
+<!-- ===== VARIANT B: YARD ===== -->
+<div class="card hero">
+<h3>🌳 Variant B: Yard / Garage (4 ft × 4 ft × 4 ft)</h3>
+<p><strong>Footprint:</strong> 16 sq ft · <strong>Best for:</strong> 2–3 cats in a yard, garage, or covered patio · <strong>Build time:</strong> 4–6 hours</p>
+
+<h4>Materials List</h4>
+<table>
+  <tr><th>Item</th><th>Home Depot / Lowe's</th><th>Est. Price</th></tr>
+  <tr><td>2×3 lumber, 8 ft (×5)</td><td>2×3 x 8' Framing Lumber</td><td>$4.25 each → $21.25</td></tr>
+  <tr><td>½" hardware cloth, 48" × 25 ft roll</td><td>1/2 in. x 48 in. x 25 ft. Hardware Cloth</td><td>$44.98</td></tr>
+  <tr><td>Plywood, 15/32" (one 4×8 sheet, cut at store)</td><td>15/32 in. x 4 ft x 8 ft OSB Sheathing</td><td>$14.72</td></tr>
+  <tr><td>Large tarp, 8×10 ft</td><td>HDX 8 ft. x 10 ft. Heavy-Duty Tarp</td><td>$9.98</td></tr>
+  <tr><td>Zip ties, 11-inch (100 pk)</td><td>Everbilt 11 in. Cable Ties</td><td>$9.98</td></tr>
+  <tr><td>2" exterior screws (1 lb box)</td><td>Grip Rite 2 in. Exterior Screws</td><td>$7.48</td></tr>
+  <tr><td>Gate latch + hinges</td><td>Everbilt Gate Latch + Hinge Set</td><td>$8.98</td></tr>
+  <tr><td>Corner braces (12 pk)</td><td>Everbilt 2 in. Corner Braces</td><td>$6.48</td></tr>
+  <tr><td>1×6 × 4 ft board (×2, for shelves)</td><td>1×6 x 4 ft Common Board</td><td>$5.98 each → $11.96</td></tr>
+  <tr><td>Feral cat shelter (Styrofoam cooler + straw)</td><td>Member's Mark Cooler + farm straw</td><td>$12.00</td></tr>
+</table>
+<p><strong>Total: ~$148</strong> ✅ Right at budget</p>
+
+<h4>Tools Needed</h4>
+<p> Drill with bits · Tape measure · Tin snips or aviation snips · Circular saw or hand saw · Staple gun (recommended) · Level (optional) · Pencil · Work gloves · Safety glasses</p>
+
+<h4>Build Instructions</h4>
+<ol>
+  <li><strong>Cut list — </strong>From the 2×3 lumber, cut: four 4 ft verticals, four 4 ft horizontals (sides), four 4 ft horizontals (front/back). That's 12 pieces total from five 8 ft boards.</li>
+  <li><strong>Frame — </strong>Build a cube: 4×4×4 ft. Assemble two 4×4 squares (top and bottom), connect with four 4 ft verticals at corners. Use 2" screws with corner braces at every joint. Check that it's square with a tape measure diagonally.</li>
+  <li><strong>Back wall — </strong>Cut OSB to 4×4 ft. Screw to the back side of the frame. This is your wind break.</li>
+  <li><strong>Side panels — </strong>Cut hardware cloth to 4×4 ft panels. Attach to both sides with screws + washers or staples every 6 inches.</li>
+  <li><strong>Front door — </strong>Build a 2 ft × 4 ft door frame from remaining 2×3. Attach hardware cloth to it. Hang on the front using gate hinges. Secure with a gate latch on the opposite side.</li>
+  <li><strong>Roof — </strong>Cut OSB to 4×4 ft for a solid roof, or drape the tarp across the top extending 12 inches over the front and back. Secure tarp with zip ties every 12 inches.</li>
+  <li><strong>Shelves — </strong>Mount the two 1×6 boards at staggered heights (2 ft and 3 ft) on the back wall. Cats love vertical territory.</li>
+  <li><strong>Insulated shelter — </strong>Cut a hole in the Styrofoam cooler (6 inch diameter). Fill with straw (not hay — straw repels moisture, hay absorbs it). Place in a back corner.</li>
+  <li><strong>Litter + food — </strong>Large litter box in one corner. Food and water bowls in the opposite corner on a small mat or tray.</li>
+  <li><strong>Predator check — </strong>Inspect for any gaps. Raccoons can reach through gaps larger than 2–3 inches. Seal with scrap wood or extra hardware cloth.</li>
+</ol>
+</div>
+
+<!-- ===== DIAGRAM ===== -->
+<h3>📐 Layout Diagram (Variant B — Yard)</h3>
+<div class="diagram"><span class="label">FIRE BASE — YARD VARIANT (4'×4'×4')</span>
+
+       ┌─────────────────────────────────┐
+       │         TARP ROOF (8×10)         │
+       │    ┌───────────────────────┐    │
+       │    │   OSB BACK WALL (4×4) │    │
+       │    │                       │    │
+  ┌────┼────┤  SHELF 2      SHELF 1  ├────┼────┐
+  │ H  │    │   (3')  ____  (2')    │    │ H  │
+  │ W  │    │        |    |         │    │ W  │
+  │ C  │    │  ┌─────┘    └──────┐  │    │ C  │
+  │ L  │    │  │                  │  │    │ L  │
+  │ O  │    │  │   STRAW SHELTER  │  │    │ O  │
+  │ T  │    │  │  (styrofoam+straw│  │    │ T  │
+  │ H  │    │  └──────────────────┘  │    │ H  │
+  │    │    │                        │    │    │
+  │    │    │  ┌──────┐  ┌────────┐ │    │    │
+  │    │    │  │LITTER│  │FOOD/H2O│ │    │    │
+  │    │    │  │ BOX  │  │ STATION│ │    │    │
+  │    │    │  └──────┘  └────────┘ │    │    │
+  └────┼────┤                        ├────┼────┘
+       │    └───────────────────────┘    │
+       │                                 │
+       │          OSB FLOOR (4×4)         │
+       └─────────────────────────────────┘
+
+  FRONT VIEW (door not shown):
+  ┌──────────────────────┐
+  │  ┌────┐      ┌────┐  │
+  │  │GATE│      │GATE│  │  ← gate hooks
+  │  │HOOK│      │EYE │  │
+  │  └────┘      └────┘  │
+  │     │  HINGES  │     │
+  │   ┌─┴──────────┴───┐ │
+  │   │  DOOR (2×4)     │ │
+  │   │  [HW CLOTH]     │ │
+  │   │                 │ │
+  │   └─────────────────┘ │
+  └──────────────────────┘
+
+<span class="label">HW CLOTH = ½" hardware cloth on all open sides</span>
+</div>
+
+<div class="callout tip">
+  <h4>💡 Pro Tips</h4>
+  <ul>
+    <li><strong>Get wood cut at the store</strong> — Home Depot and Lowe's both offer free cuts (usually first 2 cuts free, small fee after). Saves you needing a saw.</li>
+    <li><strong>Pre-drill screw holes</strong> in 2×2s to prevent splitting.</li>
+    <li><strong>Double-fold hardware cloth edges</strong> — sharp cut ends can injure cats. Fold them over or cover with tape.</li>
+    <li><strong>After acclimation</strong>, disassemble the frame and reuse the lumber + hardware cloth for a permanent outdoor shelter.</li>
+  </ul>
+</div>
+</div>
+</section>
+
+<!-- ===== ACCLIMATION PROTOCOL ===== -->
+<section id="acclimation">
+<div class="container">
+<h2><span class="icon">🗓️</span>Acclimation Protocol (2–4 Weeks)</h2>
+<p>Cats need to be confined in their enclosure for <strong>2–4 weeks</strong> before release. This is critical — without it, they will run away and not return. The acclimation period bonds them to your property as their new territory.</p>
+
+<div class="timeline">
+
+  <div class="week">
+    <div class="phase">Week 1 — Decompression</div>
+    <h4>Confined & Quiet</h4>
+    <ul>
+      <li>Cats stay in the enclosure 24/7. Do NOT open the door.</li>
+      <li>Minimal human interaction. Visit only to feed, water, and scoop litter.</li>
+      <li>Speak softly when near the enclosure so they get used to your voice.</li>
+      <li>Keep other pets and children away.</li>
+      <li>They may not eat for the first 24–48 hours — this is normal stress behavior.</li>
+    </ul>
+  </div>
+
+  <div class="week">
+    <div class="phase">Week 2 — Recognition</div>
+    <h4>Schedule & Routine</h4>
+    <ul>
+      <li>Cats should be eating and using the litter box regularly now.</li>
+      <li>Feed at the same times each day (dawn and dusk are ideal — cats are crepuscular).</li>
+      <li>Start spending more time near the enclosure reading or on your phone — let them observe you without pressure.</li>
+      <li>You may notice them coming out of their hide boxes when you approach — progress!</li>
+    </ul>
+  </div>
+
+  <div class="week">
+    <div class="phase">Week 3 — Expansion</div>
+    <h4>Controlled Access</h4>
+    <ul>
+      <li>If the enclosure is inside a garage or shed, you can open the enclosure door so they can explore the larger (but still closed) space.</li>
+      <li>For outdoor enclosures, continue confinement but add a "porch" — an attached wire tunnel they can access.</li>
+      <li>Continue the feeding schedule. They should now recognize you as "the food person."</li>
+    </ul>
+  </div>
+
+  <div class="week">
+    <div class="phase">Week 4 — Release Day</div>
+    <h4>Open the Door</h4>
+    <ul>
+      <li>Choose a calm, dry day. Open the enclosure door in the early morning or at dusk.</li>
+      <li><strong>Do not force them out.</strong> Let them leave at their own pace — it may take hours.</li>
+      <li>Keep the enclosure in place with food and water inside. They will return to it as a safe space.</li>
+      <li>Continue feeding at the same location, same times, every single day.</li>
+      <li>Maintain the enclosure as a shelter for at least 2 more weeks after release.</li>
+    </ul>
+  </div>
+
+</div>
+
+<h3>📋 Daily Care Checklist (During Acclimation)</h3>
+<div class="card">
+<ul class="checklist">
+  <li><strong>Food:</strong> Dry food available 24/7. Wet food 1–2× daily (morning/evening). Working cats need ~200–300 kcal/day.</li>
+  <li><strong>Water:</strong> Fresh water daily. Check bowl hasn't been tipped.</li>
+  <li><strong>Litter:</strong> Scoop daily. Full change every 3–4 days.</li>
+  <li><strong>Health check:</strong> Visual inspection — are eyes clear? Coat smooth? Eating? Moving normally?</li>
+  <li><strong>Security:</strong> Check latches, hardware cloth, and tarp are secure after every visit.</li>
+  <li><strong>Temperature:</strong> In extreme heat (90°F+), add a frozen water bottle wrapped in a towel. In cold, ensure straw bedding is dry and plentiful.</li>
+</ul>
+</div>
+
+<div class="callout warn">
+  <h4>⚠️ Never Release Early</h4>
+  <p>The #1 reason working cats disappear is premature release. Two weeks is the absolute minimum. Three to four weeks dramatically improves retention rates. Patience here is the single most important investment you can make.</p>
+</div>
+</div>
+</section>
+
+<!-- ===== ONGOING CARE ===== -->
+<section id="ongoing">
+<div class="container">
+<h2><span class="icon">🍃</span>Ongoing Care (After Release)</h2>
+<p>Working cats are not self-sufficient. They still need you — even after they're patrolling for rodents. Cats hunt by instinct but <strong>cannot survive on prey alone</strong>.</p>
+
+<div class="card">
+<h3>Food</h3>
+<table>
+  <tr><th>What</th><th>How Much</th><th>How Often</th></tr>
+  <tr><td>Dry cat food</td><td>1 cup per cat</td><td>Available 24/7</td></tr>
+  <tr><td>Wet cat food</td><td>1 can (5.5 oz) per 2 cats</td><td>1–2× daily (dawn/dusk)</td></tr>
+  <tr><td>Treats (optional)</td><td>A few pieces</td><td>During feeding to build trust</td></tr>
+</table>
+<p><strong>Why they still need food:</strong> Hunting is supplemental, not primary nutrition. Well-fed cats actually hunt <em>better</em> — they have the energy for it. Starving cats are too weak to hunt effectively.</p>
+</div>
+
+<div class="card">
+<h3>Water</h3>
+<p>Fresh water daily in a clean bowl. In summer, consider a self-filling water bowl or a small solar fountain to keep water moving and prevent mosquitoes. In winter, check for ice in the morning.</p>
+</div>
+
+<div class="card">
+<h3>Shelter (Permanent)</h3>
+<p>After the acclimation enclosure is taken down, cats need permanent outdoor shelters. Options:</p>
+<ul>
+  <li><strong>DIY feral cat shelter:</strong> Styrofoam cooler inside a plastic storage tote, packed with straw between layers. Cut a 6" entrance hole. ~$25.</li>
+  <li><strong>Pre-made:</strong> K&H Outdoor Heated Cat House (~$50, plugs in for winter warmth).</li>
+  <li><strong>Under a shed/deck:</strong> Block off open access but leave one entrance. Place shelter there.</li>
+  <li>Place shelters in quiet, protected areas away from foot traffic.</li>
+  <li><strong>Use straw, not hay.</strong> Straw repels moisture. Hay absorbs it and gets moldy.</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Vet Care</h3>
+<table>
+  <tr><th>Service</th><th>Frequency</th><th>Where</th></tr>
+  <tr><td>Spay/Neuter (if not already done)</td><td>Once</td><td>Working cat program or TNR clinic</td></tr>
+  <tr><td>Rabies + FVRCP vaccines</td><td>Annual booster</td><td>Low-cost vaccine clinic or TNR program</td></tr>
+  <tr><td>Deworming</td><td>1–2× per year</td><td>Vet or clinic</td></tr>
+  <tr><td>Flea treatment</td><td>As needed (seasonal)</td><td>Over-the-counter or vet</td></tr>
+  <tr><td>Health monitoring</td><td>Continuous — visual checks at feeding time</td><td>You</td></tr>
+</table>
+<p>If a cat appears sick or injured, trap it (using a humane trap from the program) and take to a vet or the shelter program. Ear-tipped cats indicate they've already been through TNR.</p>
+</div>
+
+<div class="card">
+<h3>Winter Considerations (Bay Area)</h3>
+<p>Bay Area winters are mild, but cats still need protection from cold and rain:</p>
+<ul>
+  <li>Elevate shelters on bricks or pallets to prevent floor moisture.</li>
+  <li>Face shelter entrances away from prevailing winds (typically south/southeast in Bay Area).</li>
+  <li>Use heated water bowls (K&H Thermal-Bowl, ~$25) to prevent freezing on rare cold nights.</li>
+  <li>Add extra straw in December–February. Replace if it gets damp.</li>
+  <li>Consider a heated shelter pad for senior or thin cats.</li>
+  <li>In extreme heat waves (100°F+), provide shade, multiple water sources, and cooling mats.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<!-- ===== LEGAL ===== -->
+<section id="legal">
+<div class="container">
+<h2><span class="icon">⚖️</span>Legal & Regulatory Quick Notes</h2>
+
+<div class="card">
+<table>
+  <tr><th>Topic</th><th>What to Know</th></tr>
+  <tr><td>Outdoor cat ordinances</td><td>Check your city's municipal code. Most Bay Area cities permit outdoor cats but some (e.g., San José) have cat licensing requirements.</td></tr>
+  <tr><td>Working cat programs</td><td>Recognized and supported by all major Bay Area shelters. These are not "pet" cats — they're classified as community/working animals.</td></tr>
+  <tr><td>Property permission</td><td>If renting, get written permission from your landlord/property owner before setting up an enclosure and feeding station.</td></tr>
+  <tr><td>HOA restrictions</td><td>Some HOAs prohibit outdoor feeding stations or structures. Check your CC&Rs.</td></tr>
+  <tr><td>Cat licensing</td><td>Some cities require cat licenses (e.g., Santa Clara County). Working cat programs often include the license or microchip registration.</td></tr>
+  <tr><td>Nuisance complaints</td><td>If neighbors complain, address proactively: ensure cats are spayed/neutered (reduces spraying/yowling), feed in enclosed areas (doesn't attract wildlife), and keep litter areas clean.</td></tr>
+</table>
+</div>
+
+<div class="callout tip">
+  <h4>📋 Quick Legal Checklist</h4>
+  <ul class="checklist">
+    <li>Check city municipal code for cat ordinances</li>
+    <li>Get landlord/HOA written approval if applicable</li>
+    <li>Register cats with local animal services if licensing required</li>
+    <li>Keep records of spay/neuter and vaccinations (provided by the program)</li>
+    <li>Talk to immediate neighbors before bringing cats in — communication prevents complaints</li>
+  </ul>
+</div>
+</div>
+</section>
+
+<!-- ===== SOURCES ===== -->
+<section id="sources">
+<div class="container">
+<h2><span class="icon">📚</span>Sources & Resources</h2>
+
+<div class="card">
+<h3>Bay Area Working Cat Programs</h3>
+<ul>
+  <li><a href="https://www.hssv.org/" target="_blank">Humane Society Silicon Valley (HSSV)</a> — Garden Cats & Community Cat Program</li>
+  <li><a href="https://www.svaca.com/services/community-cats-trapping" target="_blank">Silicon Valley Animal Control Authority (SVACA)</a> — Community Cat Program & TNR</li>
+  <li><a href="https://eastbayspca.org/vet-clinic/feral-community-cat-program" target="_blank">East Bay SPCA</a> — Feral/Community Cat Program ($50 TNR)</li>
+  <li><a href="https://phs-spca.org/" target="_blank">Peninsula Humane Society & SPCA</a> — San Mateo County animal services</li>
+</ul>
+
+<h3>General Resources</h3>
+<ul>
+  <li><a href="https://www.alleycat.org/" target="_blank">Alley Cat Allies</a> — National feral cat advocacy organization; comprehensive TNR and colony care guides</li>
+  <li><a href="https://www.neighborhoodcats.org/" target="_blank">Neighborhood Cats</a> — TNR training, feral cat shelter plans, and colony management resources</li>
+  <li><a href="https://animalsheltering.org/" target="_blank">Humane Pro (formerly Animal Sheltering)</a> — Shelter best practices for working cat programs</li>
+  <li><a href="https://www.homedepot.com/" target="_blank">Home Depot</a> — Materials pricing for DIY build</li>
+</ul>
+
+<h3>Acclimation & Colony Care Research</h3>
+<ul>
+  <li>Alley Cat Allies — "How to Relocate Feral Cats" (the 2–4 week protocol is standard practice)</li>
+  <li>Neighborhood Cats — "The Winter Shelter Guide" (straw vs. hay, insulation, sizing)</li>
+  <li>ASPCA Pro — "Working Cat Program Best Practices" (enclosure sizing, placement, retention rates)</li>
+</ul>
+</div>
+
+<div class="divider"></div>
+
+<p style="text-align:center;font-size:0.9rem;color:#8a7a6a;">
+  This guide is open source. Modify it, share it, improve it.<br>
+  Built with 🐾 for neighborhood rodent control.
+</p>
+</div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <p><strong>🐱 Feral Cat Fire Base</strong> — Open Source Setup Guide</p>
+  <p><a href="#programs">Programs</a> · <a href="#build">Build Plans</a> · <a href="#acclimation">Protocol</a> · <a href="#sources">Sources</a></p>
+  <p class="disclaimer">
+    This guide is for informational purposes. Always consult your local animal control authority for current regulations and program availability. Pricing is approximate as of 2026 and varies by retailer and location.
+  </p>
+</footer>
+
+</body>
+</html>
